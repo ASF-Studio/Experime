@@ -1,14 +1,353 @@
-User-agent: Googlebot
-Allow: /
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ASF SPACE</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=Noto+Naskh+Arabic:wght@500;600&display=swap">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#000;--fg:#f2f2f2;--mut:#9a9a9a;--line:#222;--card:#0b0b0b;--acc:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--fg:#f2f2f2}}
+:root[data-theme="dark"]{--bg:#000}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+html,body{margin:0;background:#000;color:var(--fg);font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;overflow-x:hidden}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 20px;background:rgba(0,0,0,.85);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:rgba(0,0,0,.9);z-index:19}
+.logo{font-family:Arial,sans-serif;font-weight:700;letter-spacing:.35em;font-size:1.4rem;direction:ltr;animation:enter 1.4s ease both;cursor:pointer;user-select:none}
+.search{flex:1;min-width:160px}
+input,textarea,select{width:100%;background:#050505;border:1px solid #2a2a2a;color:var(--fg);padding:11px 14px;border-radius:10px;font:inherit;outline:none;transition:border-color .2s}
+input:focus,textarea:focus,select:focus{border-color:#777}
+button{font:inherit;cursor:pointer;background:#111;color:var(--fg);border:1px solid #333;padding:10px 18px;border-radius:10px;transition:transform .15s,background .2s,border-color .2s}
+button:hover{background:#1c1c1c;border-color:#666}button:active{transform:scale(.96)}
+button.pri{background:#fff;color:#000;border-color:#fff}button.pri:hover{background:#ddd}
+button.dng{border-color:#6b2020;color:#ff8a8a}
+button.sm{padding:6px 12px;font-size:.85rem}
+main{position:relative;z-index:5;max-width:1200px;margin:0 auto;padding:22px 20px 60px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.tab{padding:7px 16px;border-radius:20px;font-size:.92rem}.tab.on{background:#fff;color:#000;border-color:#fff}
+.grid{columns:3 280px;column-gap:18px}
+.card{break-inside:avoid;margin:0 0 18px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;animation:fade .7s ease both;transition:border-color .2s,transform .2s}
+.card:hover{border-color:#555;transform:translateY(-2px)}
+.card img{display:block;width:100%;height:auto;cursor:zoom-in}
+.card .t{padding:12px 14px}.card h3{margin:0 0 4px;font-size:1rem}.card p{margin:4px 0;color:var(--mut);font-size:.88rem;line-height:1.6}
+.badge{display:inline-block;font-size:.75rem;color:#bbb;border:1px solid #333;padding:2px 10px;border-radius:12px;margin-top:4px}
+.empty{text-align:center;color:var(--mut);padding:70px 10px;line-height:2}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;padding:16px;opacity:0;transition:opacity .3s}
+.modal.show{display:flex}.modal.in{opacity:1}
+.box{background:#080808;border:1px solid #2a2a2a;border-radius:16px;padding:24px;width:100%;max-width:380px;transform:translateY(14px);transition:transform .3s}
+.modal.in .box{transform:none}
+.box h2{margin:0 0 16px;font-size:1.2rem}.row{display:flex;gap:8px;margin-top:14px}.row>*{flex:1}
+.err{color:#ff8a8a;font-size:.9rem;min-height:1.2em;margin-top:8px}
+#view .box{max-width:min(1000px,100%);max-height:94vh;overflow:auto;padding:14px;text-align:center}
+#view img{max-width:100%;max-height:70vh;object-fit:contain;border-radius:8px}
+#panel .box{max-width:760px;max-height:92vh;overflow:auto}
+.ptabs{display:flex;gap:8px;margin-bottom:16px}
+.item{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:10px;flex-wrap:wrap}
+.item img{width:64px;height:64px;object-fit:cover;border-radius:8px}.item .n{flex:1;min-width:140px}
+label{display:block;margin:12px 0 6px;color:#bbb;font-size:.9rem}
+.note{color:var(--mut);font-size:.82rem;line-height:1.7;margin-top:10px}
+@keyframes enter{from{opacity:0;transform:translateY(-12px);letter-spacing:.7em}to{opacity:1;transform:none;letter-spacing:.45em}}
+@keyframes fade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (max-width:600px){header{padding:10px 12px}.logo{font-size:1.1rem}.box{padding:18px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ---- formal refinement ---- */
+:root{--acc:#c8b58a}
+html,body{font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;font-weight:400}
+header{padding:14px 32px;gap:22px;border-bottom:1px solid #1d1d1d}
+.logo{font-size:1.25rem;font-weight:600;letter-spacing:.42em;padding-inline-end:22px;border-inline-end:1px solid #2a2a2a}
+input,textarea,select{border-radius:3px;border-color:#262626}
+button{border-radius:3px;padding:9px 20px;letter-spacing:.02em;border-color:#2c2c2c}
+button.pri{background:#f2f2f2;color:#000;border-color:#f2f2f2;font-weight:500}
+.hero{text-align:center;padding:48px 10px 40px;animation:fade 1s ease both}
+.eyebrow{color:var(--acc);font-size:.85rem;letter-spacing:.25em;margin-bottom:14px}
+.hero h1{margin:0;font-weight:500;font-size:clamp(1.4rem,3.4vw,2.2rem);line-height:1.6}
+.rule{width:64px;height:1px;background:var(--acc);margin:22px auto 0}
+.tabs{gap:4px;border-bottom:1px solid #1d1d1d;margin-bottom:30px}
+.tab{background:transparent;border:1px solid transparent;border-bottom:2px solid transparent;border-radius:0;padding:10px 18px;color:#8c8c8c;font-size:.95rem}
+.tab:hover{background:transparent;border-color:transparent;color:#fff}
+.tab.on,.tab.on:hover{background:transparent;color:#fff;border-color:transparent;border-bottom-color:var(--acc)}
+.grid{column-gap:22px}
+.card{border-radius:4px;background:#050505;border-color:#1c1c1c;margin-bottom:22px}
+.card:hover{border-color:#4a4437}
+.card .t{padding:14px 16px 16px;border-top:1px solid #151515}
+.card h3{font-weight:600;font-size:1rem}
+.badge{border:0;padding:0;border-radius:0;color:var(--acc);margin-top:8px;font-size:.78rem;letter-spacing:.04em}
+.box{border-radius:6px;border-top:2px solid var(--acc)}
+.item{border-radius:4px}.item img{border-radius:3px}
+footer{position:relative;z-index:5;text-align:center;color:#6f6f6f;font-size:.82rem;padding:28px 16px 36px;border-top:1px solid #151515;letter-spacing:.08em}
+footer b{color:#bdbdbd;letter-spacing:.3em;font-family:Arial,sans-serif;font-weight:600}
+@media (max-width:600px){header{padding:10px 14px;gap:10px}.logo{border:0;padding:0;font-size:1.05rem;letter-spacing:.3em}.hero{padding:28px 0 24px}.tab{padding:9px 12px}}
+/* ---- formal v3 ---- */
+header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:16px 36px;gap:16px;background:rgba(0,0,0,.92)}
+.logo{grid-column:2;grid-row:1;font-family:"Cormorant Garamond",Georgia,serif;font-size:1.7rem;font-weight:600;letter-spacing:.45em;border:0;padding:0;margin-inline-end:-.45em;text-align:center}
+.search{grid-column:3;grid-row:1;min-width:0;max-width:340px;width:100%;justify-self:end}
+#adminBtn{grid-column:1;grid-row:1;justify-self:start}
+.hero h1,.box h2,.card h3{font-family:"Noto Naskh Arabic","IBM Plex Sans Arabic",serif}
+.hero h1{font-weight:600;font-size:clamp(1.5rem,3.6vw,2.3rem)}
+.rule{width:90px;height:3px;background:none;border-top:1px solid var(--acc);border-bottom:1px solid var(--acc)}
+.count{margin-top:16px;color:#7d7d7d;font-size:.85rem;letter-spacing:.06em}
+.card:hover{transform:none}
+#bar{margin:-14px 0 24px}
+@media (max-width:700px){header{grid-template-columns:1fr auto;padding:12px 14px}.logo{grid-column:1/-1;font-size:1.3rem;margin:0;letter-spacing:.38em}.search{grid-column:1;grid-row:2;max-width:none;justify-self:stretch}#adminBtn{grid-column:2;grid-row:2}}
+/* ---- viewer v4 ---- */
+#view{padding:0;background:rgba(0,0,0,.97)}
+.vwrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 340px;width:100%;height:100%}
+.vstage{position:relative;display:flex;align-items:center;justify-content:center;padding:60px 70px 40px;min-height:0;min-width:0;touch-action:pan-y}
+#vimg{max-width:100%;max-height:100%;object-fit:contain;transition:opacity .25s,transform .25s}
+#vimg.swap{opacity:0;transform:scale(.985)}
+.vnav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;padding:0;border-radius:50%;font-size:1.7rem;line-height:1;background:rgba(0,0,0,.55)}
+.vnav:active{transform:translateY(-50%) scale(.94)}
+#vprev{right:14px}#vnext{left:14px}
+.vx{position:absolute;top:14px;left:14px;width:40px;height:40px;padding:0;border-radius:50%;z-index:3;background:rgba(0,0,0,.6)}
+.vinfo{border-inline-start:1px solid #1d1d1d;padding:70px 26px 26px;overflow:auto;background:#030303;text-align:start}
+.vcount{color:#777;font-size:.8rem;letter-spacing:.12em;margin-bottom:12px;direction:ltr;text-align:start}
+#vt{font-size:1.5rem;margin:14px 0 0;line-height:1.5}
+.vrule{width:48px;border-top:1px solid var(--acc);margin:18px 0}
+#vd{color:#cfcfcf;line-height:2;font-size:.98rem;white-space:pre-wrap;margin:0}
+@media (max-width:800px){.vwrap{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}.vstage{padding:58px 10px 10px}.vinfo{border:0;border-top:1px solid #1d1d1d;padding:14px 18px 20px;max-height:38vh}.vnav{width:38px;height:38px}#vprev{right:6px}#vnext{left:6px}#vt{font-size:1.2rem;margin-top:8px}.vrule{margin:12px 0}}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<header>
+  <div class="logo" id="logo">ASF SPACE</div>
+  <div class="search"><input id="q" type="search" placeholder="ابحث عن صورة أو قسم أو كلمة في الوصف…" autocomplete="off"></div>
+  <button id="adminBtn">الإدارة</button>
+</header>
+<main>
+  <section class="hero"><div class="eyebrow">معرض التصوير الفلكي</div><h1>رصدٌ بصريّ للنجوم والقمر والكواكب والمجرات</h1><div class="rule"></div><div class="count" id="count"></div></section>
+  <div class="tabs" id="tabs"></div>
+  <div id="bar"></div>
+  <div id="gallery" class="grid"></div>
+  <div id="msg"></div>
+</main>
+<footer>© 2026 <b>ASF SPACE</b> — جميع الحقوق محفوظة</footer>
 
-User-agent: Bingbot
-Allow: /
+<div class="modal" id="login"><div class="box">
+  <h2>تسجيل دخول الإدارة</h2>
+  <input id="code" type="password" inputmode="numeric" placeholder="رمز الدخول" autocomplete="off">
+  <div class="err" id="lerr"></div>
+  <div class="row"><button class="pri" id="lgo">دخول</button><button id="lclose">إغلاق</button></div>
+</div></div>
 
-User-agent: Twitterbot
-Allow: /
+<div class="modal" id="view"><div class="vwrap">
+  <div class="vstage"><button class="vnav" id="vprev" aria-label="السابق">›</button><img id="vimg" alt=""><button class="vnav" id="vnext" aria-label="التالي">‹</button></div>
+  <aside class="vinfo"><div class="vcount" id="vc"></div><span class="badge" id="vs"></span><h2 id="vt"></h2><div class="vrule"></div><p id="vd"></p></aside>
+  <button class="vx" id="vclose" aria-label="إغلاق">✕</button>
+</div></div>
 
-User-agent: facebookexternalhit
-Allow: /
+<div class="modal" id="panel"><div class="box">
+  <h2>لوحة الإدارة</h2>
+  <div class="ptabs"><button class="tab on" data-p="photos">الصور</button><button class="tab" data-p="sections">الأقسام</button></div>
+  <div class="note" id="pstat" style="margin:-6px 0 12px"></div>
+  <div class="err" id="perr"></div>
+  <div id="pbody"></div>
+  <div class="row"><button id="pclose">إغلاق</button></div>
+</div></div>
 
-User-agent: *
-Allow: /
+<div class="modal" id="confirm"><div class="box">
+  <h2>تأكيد الإجراء</h2><p id="cmsg" class="note" style="font-size:.95rem;color:#ddd"></p>
+  <div class="row"><button class="pri" id="cok">حذف</button><button id="cno">إلغاء</button></div>
+</div></div>
+
+<script>
+const ADMIN_HASH="b2d832fb86da637a374d1e3d48efa997914982edcf40ef84fc9d9870ab04e7fa";
+const $=s=>document.querySelector(s);
+const state={photos:[],sections:[],sec:"all",q:"",db:null,assets:null,canEdit:false,ready:false};
+const el=(t,p={},...k)=>{const e=document.createElement(t);for(const[a,v]of Object.entries(p)){if(a==="class")e.className=v;else if(a.startsWith("on"))e[a]=v;else e.setAttribute(a,v)}k.flat().forEach(x=>e.append(x))
+;return e};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const norm=s=>(s||"").toLowerCase().normalize("NFKD").replace(/[\u064B-\u065F\u0670]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه");
+function modal(id,on){const m=$("#"+id);if(on){m.classList.add("show");requestAnimationFrame(()=>m.classList.add("in"))}else{m.classList.remove("in");setTimeout(()=>m.classList.remove("show"),300)}}
+
+/* ---------- sky: stars + comets ---------- */
+(function(){
+ const c=$("#sky"),x=c.getContext("2d");let W,H,stars=[],comets=[],dpr=Math.min(devicePixelRatio||1,2);
+ function size(){W=innerWidth;H=innerHeight;c.width=W*dpr;c.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0);
+  const n=Math.min(170,Math.floor(W*H/9000));stars=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.1+.25,b:Math.random()*.5+.2,s:Math.random()*.0012+.0003,p:Math.random()*6.28,dx:Math.random()<.2?(Math.random()-.5)*.012:0,dy:Math.random()<.2?(Math.random()-.5)*.008:0}))}
+ addEventListener("resize",size);size();
+ function spawn(){if(document.hidden||comets.length)return;const side=Math.random()<.5,ang=(Math.random()*.7+.15)*(side?1:-1);
+  const sp=Math.random()*2+3.2,dirx=side?1:-1;comets.push({x:side?-60:W+60,y:Math.random()*H*.6,vx:dirx*sp*Math.cos(Math.abs(ang)),vy:sp*Math.sin(Math.abs(ang))*(Math.random()<.5?1:.6),len:Math.random()*90+120,t:0})}
+ (function sched(){setTimeout(()=>{spawn();sched()},9000+Math.random()*16000)})();
+ setTimeout(spawn,3500);
+ let last=performance.now();
+ function frame(t){const dt=Math.min(t-last,50);last=t;x.clearRect(0,0,W,H);
+  for(const s of stars){s.p+=s.s*dt;s.x+=s.dx*dt;s.y+=s.dy*dt;if(s.x<0)s.x=W;if(s.x>W)s.x=0;if(s.y<0)s.y=H;if(s.y>H)s.y=0;
+   x.globalAlpha=s.b*(.35+.65*(.5+.5*Math.sin(s.p*6)));x.fillStyle="#fff";x.beginPath();x.arc(s.x,s.y,s.r,0,6.283);x.fill()}
+  x.globalAlpha=1;
+  comets=comets.filter(k=>{k.x+=k.vx*dt/16;k.y+=k.vy*dt/16;k.t+=dt;const m=Math.hypot(k.vx,k.vy),tx=k.x-k.vx/m*k.len,ty=k.y-k.vy/m*k.len;
+   const g=x.createLinearGradient(k.x,k.y,tx,ty);g.addColorStop(0,"rgba(255,255,255,.9)");g.addColorStop(.4,"rgba(255,255,255,.25)");g.addColorStop(1,"rgba(255,255,255,0)");
+   x.strokeStyle=g;x.lineWidth=2;x.lineCap="round";x.beginPath();x.moveTo(k.x,k.y);x.lineTo(tx,ty);x.stroke();
+   const h=x.createRadialGradient(k.x,k.y,0,k.x,k.y,7);h.addColorStop(0,"rgba(255,255,255,1)");h.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=h;x.beginPath();x.arc(k.x,k.y,7,0,6.283);x.fill();
+   return k.x>-300&&k.x<W+300&&k.y<H+300&&k.y>-300});
+  requestAnimationFrame(frame)}
+ requestAnimationFrame(frame);
+})();
+
+/* ---------- data ---------- */
+async function init(){
+ try{
+  const user=await claude.use("user");state.canEdit=user?(await user.canEdit()):false;
+  state.db=await claude.use("db");state.assets=await claude.use("assets");
+ }catch(e){}
+ if(!state.db){state.ready=true;render();return}
+ const timer=setTimeout(()=>{if(!state.ready){state.ready=true;render()}},10000);
+ const done=()=>{state.ready=true;clearTimeout(timer);render();refreshPanel()};
+ state.db.collection("sections").onSnapshot(s=>{state.sections=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.created||0)-(b.created||0));done()},()=>done());
+ state.db.collection("photos").onSnapshot(s=>{state.photos=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.created||0)-(a.created||0));done()},()=>done());
+}
+const secName=id=>(state.sections.find(s=>s.id===id)||{}).name||"غير مصنفة";
+
+/* ---------- gallery ---------- */
+function filtered(){
+ let l=state.photos;
+ if(state.sec==="none")l=l.filter(p=>!p.section||!state.sections.some(s=>s.id===p.section));
+ else if(state.sec!=="all")l=l.filter(p=>p.section===state.sec);
+ const q=norm(state.q).trim();
+ if(q){const w=q.split(/\s+/);l=l.filter(p=>{const h=norm(p.title+" "+p.desc+" "+secName(p.section));return w.every(t=>h.includes(t))})}
+ return l;
+}
+function render(){
+ const tabs=$("#tabs");tabs.replaceChildren();
+ const mk=(id,n)=>tabs.append(el("button",{class:"tab"+(state.sec===id?" on":""),onclick:()=>{state.sec=id;render()}},n));
+ mk("all","الكل");state.sections.forEach(s=>mk(s.id,s.name));
+ if(state.photos.some(p=>!p.section||!state.sections.some(s=>s.id===p.section))&&state.sections.length)mk("none","غير مصنفة");
+ const g=$("#gallery"),m=$("#msg");g.replaceChildren();m.replaceChildren();
+ const bar=$("#bar");bar.replaceChildren();
+ if(state.ready&&state.db&&isAdmin()&&state.sections.some(s=>s.id===state.sec))bar.append(el("button",{class:"pri sm",onclick:()=>{preSec=state.sec;ptab="photos";editing=null;panel();modal("panel",1)}},"＋ إضافة صورة إلى هذا القسم"));
+ $("#count").textContent=state.ready&&state.db?`${state.photos.length} صورة · ${state.sections.length} قسم`:"";
+ if(!state.ready){m.append(el("div",{class:"empty"},"جارٍ التحميل…"));return}
+ if(!state.db){m.append(el("div",{class:"empty"},"تعذّر الاتصال بقاعدة البيانات. افتح الموقع من الرابط الأصلي بحساب مصرّح له."));return}
+ const l=filtered();
+ if(!l.length){m.append(el("div",{class:"empty"},state.q?"لا توجد نتائج مطابقة لبحثك.":"لا توجد صور بعد."));return}
+ l.forEach((p,i)=>{
+  const img=el("img",{src:p.url,alt:p.title||"",loading:"lazy",onclick:()=>openView(p)});
+  const d=(p.desc||"");
+  g.append(el("div",{class:"card",style:`animation-delay:${Math.min(i,12)*60}ms`},img,el("div",{class:"t"},el("h3",{},p.title||"بدون اسم"),el("span",{class:"badge"},secName(p.section)))));
+ });
+}
+let vlist=[],vi=0;
+function openView(p){vlist=filtered();vi=Math.max(0,vlist.findIndex(x=>x.id===p.id));showView(false);modal("view",1)}
+function showView(anim){const p=vlist[vi];if(!p)return;const img=$("#vimg");
+ const apply=()=>{img.src=p.url;img.alt=p.title||"";$("#vt").textContent=p.title||"";const d=$("#vd");d.textContent=p.desc||"لا يوجد وصف لهذه الصورة.";d.style.opacity=p.desc?1:.5;$("#vs").textContent=secName(p.section);$("#vc").textContent=(vi+1)+" / "+vlist.length;
+  $("#vprev").style.display=$("#vnext").style.display=vlist.length>1?"":"none";img.classList.remove("swap")};
+ if(anim){img.classList.add("swap");setTimeout(apply,180)}else apply()}
+const vstep=d=>{if(vlist.length<2)return;vi=(vi+d+vlist.length)%vlist.length;showView(true)};
+$("#vprev").onclick=()=>vstep(-1);$("#vnext").onclick=()=>vstep(1);
+addEventListener("keydown",e=>{if(!$("#view").classList.contains("in"))return;if(e.key==="ArrowRight")vstep(-1);if(e.key==="ArrowLeft")vstep(1)});
+(function(){let x0=null;const st=document.querySelector(".vstage");st.addEventListener("touchstart",e=>{x0=e.touches[0].clientX},{passive:true});st.addEventListener("touchend",e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>50)vstep(dx<0?1:-1)},{passive:true})})();
+$("#vclose").onclick=()=>modal("view",0);$("#view").onclick=e=>{if(e.target.id==="view"||e.target.classList.contains("vstage"))modal("view",0)};
+$("#q").oninput=e=>{state.q=e.target.value;render()};
+$("#logo").onclick=()=>{state.sec="all";state.q="";$("#q").value="";render();scrollTo({top:0,behavior:"smooth"})};
+addEventListener("keydown",e=>{if(e.key==="Escape")["view","login","panel"].forEach(i=>modal(i,0))});
+
+/* ---------- admin login ---------- */
+async function sha(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+$("#adminBtn").onclick=()=>{if(isAdmin()){panel();modal("panel",1)}else{$("#code").value="";$("#lerr").textContent="";modal("login",1);setTimeout(()=>$("#code").focus(),200)}};
+function sessionStorageGet(k){try{return sessionStorage.getItem(k)}catch(e){return null}}
+function sessionStorageSet(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}
+$("#lclose").onclick=()=>modal("login",0);
+async function tryLogin(){
+ const ok=(await sha($("#code").value.trim()))===ADMIN_HASH;
+ if(!ok){$("#lerr").textContent="رمز الدخول غير صحيح";return}
+ if(!state.canEdit){$("#lerr").textContent="الرمز صحيح، لكن هذا الحساب لا يملك صلاحية التعديل على الموقع.";return}
+ sessionStorageSet("asf_admin","1");state.admin=true;render();modal("login",0);panel();setTimeout(()=>modal("panel",1),250);
+}
+$("#lgo").onclick=tryLogin;$("#code").onkeydown=e=>{if(e.key==="Enter")tryLogin()};
+$("#pclose").onclick=()=>modal("panel",0);
+
+/* ---------- admin panel ---------- */
+let ptab="photos",editing=null,preSec="",formSel=null;
+const isAdmin=()=>state.canEdit&&(state.admin||sessionStorageGet("asf_admin")==="1");
+const perr=m=>{$("#perr").textContent=m||""};
+function ask(msg,okText){return new Promise(res=>{$("#cmsg").textContent=msg;$("#cok").textContent=okText||"حذف";modal("confirm",1);
+ const end=v=>{$("#cok").onclick=$("#cno").onclick=null;modal("confirm",0);res(v)};$("#cok").onclick=()=>end(true);$("#cno").onclick=()=>end(false)})}
+document.querySelectorAll(".ptabs .tab").forEach(b=>b.onclick=()=>{ptab=b.dataset.p;editing=null;panel()});
+function fillSel(s,val){const v=val!==undefined?val:s.value;s.replaceChildren(el("option",{value:""},"غير مصنفة"));state.sections.forEach(x=>s.append(el("option",{value:x.id},x.name)));s.value=state.sections.some(x=>x.id===v)?v:""}
+function secSelect(val){const s=el("select");fillSel(s,val||"");return s}
+function refreshPanel(){if(!$("#panel").classList.contains("show"))return;if(formSel)fillSel(formSel);ptab==="photos"?listPhotos():listSections()}
+function panel(){
+ perr("");
+ $("#pstat").textContent="التخزين: "+(state.db?"متصل بقاعدة البيانات (حفظ دائم على الخادم، وليس على جهازك)":"غير متصل")+" · رفع الصور: "+(state.assets?"متاح":"غير متاح");
+ document.querySelectorAll(".ptabs .tab").forEach(b=>b.classList.toggle("on",b.dataset.p===ptab));
+ const b=$("#pbody");b.replaceChildren();formSel=null;
+ if(ptab==="sections"){buildSecForm(b);b.append(el("h2",{style:"margin-top:24px;font-size:1.05rem"},"الأقسام"),el("div",{id:"plist"}));listSections();return}
+ buildPhotoForm(b);b.append(el("h2",{style:"margin-top:24px;font-size:1.05rem"},"الصور المضافة"),el("div",{id:"plist"}));listPhotos();
+}
+function buildPhotoForm(b){
+ const file=el("input",{type:"file",accept:"image/*",multiple:"multiple"}),title=el("input",{placeholder:"اسم الصورة"}),desc=el("textarea",{rows:"3",placeholder:"وصف الصورة"}),sel=secSelect(preSec),err=el("div",{class:"err"});
+ formSel=sel;preSec="";
+ const save=el("button",{class:"pri"},"حفظ الصورة");
+ save.onclick=async()=>{
+  err.style.color="";err.textContent="";
+  const fs=[...file.files];
+  if(!fs.length){err.textContent="اختر صورة من الجهاز.";return}
+  if(!title.value.trim()){err.textContent="اكتب اسم الصورة.";return}
+  if(!state.assets){err.textContent="رفع الملفات غير متاح لهذا الحساب.";return}
+  save.disabled=true;let ok=0;
+  try{
+   for(let i=0;i<fs.length;i++){
+    save.textContent=`جارٍ الرفع… (${i+1}/${fs.length})`;
+    const r=await state.assets.upload(fs[i]);
+    await state.db.collection("photos").doc(uid()).set({title:fs.length>1?`${title.value.trim()} ${i+1}`:title.value.trim(),desc:desc.value.trim(),section:sel.value,assetId:r.id,url:r.url,created:Date.now()+i});ok++;
+   }
+   file.value="";title.value="";desc.value="";err.style.color="#8fdc8f";err.textContent=ok>1?`تم حفظ ${ok} صور.`:"تم حفظ الصورة.";
+  }catch(e){err.textContent="تعذّر الحفظ: "+(e.message||e.code||"خطأ")}
+  save.disabled=false;save.textContent="حفظ الصورة";
+ };
+ b.append(el("label",{},"الصورة (يمكن اختيار أكثر من صورة)"),file,el("label",{},"الاسم"),title,el("label",{},"الوصف"),desc,el("label",{},"القسم"),sel,err,el("div",{class:"row"},save));
+}
+function listPhotos(){
+ const b=$("#plist");if(!b)return;b.replaceChildren();
+ if(!state.photos.length)b.append(el("div",{class:"note"},"لا توجد صور."));
+ state.photos.forEach(p=>{
+  if(editing===p.id){
+   const t=el("input",{value:p.title||""}),d=el("textarea",{rows:"3"}),s=secSelect(p.section);d.value=p.desc||"";
+   b.append(el("div",{class:"item",style:"display:block"},t,el("div",{style:"height:8px"}),d,el("div",{style:"height:8px"}),s,el("div",{class:"row"},
+    el("button",{class:"pri sm",onclick:async()=>{try{await state.db.collection("photos").doc(p.id).update({title:t.value.trim(),desc:d.value.trim(),section:s.value});editing=null;listPhotos()}catch(e){perr("تعذّر التعديل: "+(e.message||e.code||""))}}},"حفظ"),
+    el("button",{class:"sm",onclick:()=>{editing=null;listPhotos()}},"إلغاء"))));
+  }else b.append(el("div",{class:"item"},el("img",{src:p.url,alt:""}),el("div",{class:"n"},el("b",{},p.title),el("div",{class:"note",style:"margin:2px 0"},secName(p.section))),
+   el("button",{class:"sm",onclick:()=>{editing=p.id;listPhotos()}},"تعديل"),
+   el("button",{class:"sm dng",onclick:async()=>{
+    if(!await ask("سيتم حذف الصورة «"+(p.title||"")+"» نهائيًا. هل أنت متأكد؟"))return;
+    perr("");
+    try{await state.db.collection("photos").doc(p.id).delete()}catch(e){perr("تعذّر الحذف: "+(e.message||e.code||""));return}
+    if(p.assetId&&state.assets){try{await state.assets.delete(p.assetId)}catch(e){}}
+   }},"حذف")));
+ });
+}
+function buildSecForm(b){
+ const n=el("input",{placeholder:"اسم القسم الجديد"}),err=el("div",{class:"err"});
+ const add=async()=>{const v=n.value.trim();if(!v){err.textContent="اكتب اسم القسم.";return}
+  if(state.sections.some(s=>norm(s.name)===norm(v))){err.textContent="هذا القسم موجود بالفعل.";return}
+  try{await state.db.collection("sections").doc(uid()).set({name:v,created:Date.now()});n.value="";err.textContent=""}catch(e){err.textContent="تعذّر الإنشاء: "+(e.message||e.code||"")}};
+ n.onkeydown=e=>{if(e.key==="Enter")add()};
+ b.append(n,err,el("div",{class:"row"},el("button",{class:"pri",onclick:add},"إنشاء قسم")));
+}
+function listSections(){
+ const b=$("#plist");if(!b)return;b.replaceChildren();
+ if(!state.sections.length)b.append(el("div",{class:"note"},"لا توجد أقسام."));
+ state.sections.forEach(s=>{
+  const cnt=state.photos.filter(p=>p.section===s.id).length;
+  if(editing===s.id){const t=el("input",{value:s.name});
+   b.append(el("div",{class:"item"},el("div",{class:"n"},t),el("button",{class:"pri sm",onclick:async()=>{if(!t.value.trim())return;try{await state.db.collection("sections").doc(s.id).update({name:t.value.trim()});editing=null;listSections()}catch(e){perr("تعذّر التعديل: "+(e.message||e.code||""))}}},"حفظ"),el("button",{class:"sm",onclick:()=>{editing=null;listSections()}},"إلغاء")));
+  }else b.append(el("div",{class:"item"},el("div",{class:"n"},el("b",{},s.name),el("div",{class:"note",style:"margin:2px 0"},cnt+" صورة")),
+   el("button",{class:"sm pri",onclick:()=>{preSec=s.id;ptab="photos";editing=null;panel()}},"إضافة صور"),
+   el("button",{class:"sm",onclick:()=>{state.sec=s.id;render();modal("panel",0)}},"فتح"),
+   el("button",{class:"sm",onclick:()=>{editing=s.id;listSections()}},"تعديل"),
+   el("button",{class:"sm dng",onclick:async()=>{
+    if(!await ask(cnt?`القسم «${s.name}» يحتوي على ${cnt} صورة. سيُحذف القسم فقط وتبقى الصور «غير مصنفة». هل تريد المتابعة؟`:`سيتم حذف القسم «${s.name}». هل أنت متأكد؟`))return;
+    perr("");
+    try{
+     for(const p of state.photos.filter(p=>p.section===s.id))await state.db.collection("photos").doc(p.id).update({section:""});
+     await state.db.collection("sections").doc(s.id).delete();if(state.sec===s.id)state.sec="all";render();
+    }catch(e){perr("تعذّر الحذف: "+(e.message||e.code||""))}
+   }},"حذف")));
+ });
+}
+init();render();
+</script>
+</body>
+</html>
