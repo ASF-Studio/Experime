@@ -79,6 +79,7 @@ label{display:block;margin:12px 0 5px;color:var(--mut);font-size:.88rem}
 @media(max-width:700px){header{grid-template-columns:1fr 1fr;padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top,0px))}.logo{grid-column:1/-1;grid-row:1;font-size:1.3rem;margin:0;text-align:center}#adminBtn{grid-column:1;grid-row:2;justify-self:stretch}#memBtn{grid-column:2;grid-row:2;justify-self:stretch}}
 #toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);z-index:99;background:#222;color:#fff;padding:10px 20px;border-radius:6px;opacity:0;pointer-events:none;transition:.25s}
 #toast.show{opacity:1}#toast.bad{background:#7a1d18}#toast.good{background:#14502f}
+#pop{position:fixed;inset:0;z-index:95;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.55)}#pop.show{display:flex}#pop .pb{max-width:520px;width:100%;background:#0a0a0a;border:1px solid var(--acc);border-radius:10px;padding:26px 22px;text-align:center;font-size:1.25rem;line-height:1.9;color:#fff;animation:fade .4s both}#pop .pb small{display:block;color:var(--acc);font-size:.85rem;margin-bottom:8px}
 #fw{position:fixed;inset:0;width:100%;height:100%;z-index:90;pointer-events:none}
 #shield{position:fixed;inset:0;z-index:200;background:#000;display:none;align-items:center;justify-content:center;text-align:center;padding:30px;color:#bbb;line-height:2}#shield.show{display:flex}
 html.protected body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -88,7 +89,7 @@ html.protected input,html.protected textarea{-webkit-user-select:text;user-selec
 </style>
 </head>
 <body>
-<canvas id="sky"></canvas><canvas id="fw"></canvas><div id="toast"></div>
+<canvas id="sky"></canvas><canvas id="fw"></canvas><div id="toast"></div><div id="pop"><div class="pb"><small>📢 رسالة من الفريق</small><div id="popt"></div><button style="margin-top:16px" id="popx">حسنًا</button></div></div>
 <div id="shield"><div><div style="font-size:2rem">🔒</div>المحتوى محمي.<br>عُد إلى هذه الصفحة للمتابعة، والتصوير متاح للأعضاء المعتمدين فقط.</div></div>
 
 <header>
@@ -202,7 +203,7 @@ async function load(){
   const [s,p,t]=await Promise.all([sb.from("sections").select("*").order("created_at"),sb.from("photos").select("*").order("created_at",{ascending:false}),sb.from("site_settings").select("*").eq("id",1).maybeSingle()]);
   if(s.error||p.error){state.error=(s.error||p.error).message;state.ready=true;render();return}
   state.sections=s.data;state.photos=p.data;state.error=null;state.ready=true;
-  const prev=state.set;state.set=t.data||{};if(prev.id&&prev.fireworks_at!==state.set.fireworks_at)launchFireworks();
+  const prev=state.set;state.set=t.data||{};{const m=state.set.message||"";let seen="";try{seen=localStorage.getItem("asf_seen")||""}catch(e){}if(m&&m!==seen){$("#popt").textContent=m;$("#pop").classList.add("show");try{localStorage.setItem("asf_seen",m)}catch(e){}}}if(prev.id&&prev.fireworks_at!==state.set.fireworks_at)launchFireworks();
   if(state.sec&&state.sec!=="none"&&!state.sections.some(x=>x.id===state.sec))state.sec=null;
   render();tick();curList&&curList()}
 let ld;const loadSoon=()=>{clearTimeout(ld);ld=setTimeout(load,250)};
@@ -266,7 +267,7 @@ function tick(){const a=$("#ann"),s=state.set||{},t=s.timer_at?new Date(s.timer_
     a.append(el("b",{},(s.timer_label?s.timer_label+" — ":"")+(d?d+" يوم ":"")+`${z(h)}:${z(m)}:${z(sc)}`))}
   a.hidden=!a.childNodes.length;
   if(t&&left<=0&&timerDone!==s.timer_at){timerDone=s.timer_at;sb.rpc("tick_timer").then(({data})=>{if(data>0){launchFireworks();loadSoon()}})}}
-setInterval(tick,1000);
+setInterval(tick,1000);setInterval(load,20000);$("#popx").onclick=()=>$("#pop").classList.remove("show");
 
 /* ============ حماية الشاشة لغير الأعضاء ============ */
 function applyProtection(){const free=canFree();document.documentElement.classList.toggle("protected",!free);if(free)$("#shield").classList.remove("show");
@@ -278,7 +279,7 @@ document.addEventListener("contextmenu",e=>{if(!canFree()&&!inField(e))e.prevent
 addEventListener("keydown",e=>{
   if(e.key==="Escape")["view","login","mem","panel"].forEach(i=>modal(i,0));
   if($("#view").classList.contains("show")){if(e.key==="ArrowLeft")go(mi+1);if(e.key==="ArrowRight")go(mi-1)}
-  if(canFree())return;const k=(e.key||"").toLowerCase();
+  if(canFree())return;const k=(e.key||"").toLowerCase();if(e.metaKey&&e.shiftKey)shield(3000);
   if(k==="printscreen"||((e.ctrlKey||e.metaKey)&&(k==="p"||k==="s"))||(e.metaKey&&e.shiftKey&&(["Digit3","Digit4","Digit5"].includes(e.code)||k==="s"))){e.preventDefault();try{navigator.clipboard.writeText(" ")}catch(x){}shield(2500)}});
 addEventListener("keyup",e=>{if(!canFree()&&e.key==="PrintScreen"){try{navigator.clipboard.writeText(" ")}catch(x){}shield(2500)}});
 addEventListener("blur",()=>shield());addEventListener("focus",()=>setTimeout(()=>$("#shield").classList.remove("show"),300));
@@ -399,7 +400,7 @@ function annTab(b){const s=state.set||{},msg=el("textarea",{rows:"3",placeholder
   b.append(el("label",{},"الكتابة للعامة"),msg,el("label",{},"المؤقت"),lab,el("div",{style:"height:8px"}),dt,err,
     el("div",{class:"row"},el("button",{class:"pri",onclick:save(()=>msg.value.trim(),iso,()=>lab.value.trim())},"حفظ الإعلان والمؤقت")),
     el("div",{class:"row"},el("button",{class:"dng",onclick:save(()=>"",()=>iso(),()=>lab.value.trim())},"إزالة الإعلان"),el("button",{class:"dng",onclick:save(()=>msg.value.trim(),()=>null,()=>"")},"إزالة المؤقت")),
-    el("div",{class:"sech"},"إجراءات سريعة"),el("div",{class:"row"},el("button",{class:"pri",onclick:async()=>{try{await rpc("admin_fireworks",{});launchFireworks();toast("🎆 أُرسلت الألعاب النارية للجميع","good")}catch(e){err.textContent=e.message+" — تأكد من تشغيل setup_v3.sql"}}},"🎆 إرسال ألعاب نارية")))}
+    el("div",{class:"sech"},"رسالة قصيرة سريعة"),(()=>{const q=el("input",{placeholder:"اكتب رسالة قصيرة تظهر فورًا على شاشة الجميع"});return el("div",{},q,el("div",{class:"row"},el("button",{class:"pri",onclick:save(()=>q.value.trim(),iso,()=>lab.value.trim())},"📢 إرسال للشاشة")))})(),el("div",{class:"sech"},"إجراءات سريعة"),el("div",{class:"row"},el("button",{class:"pri",onclick:async()=>{try{await rpc("admin_fireworks",{});launchFireworks();toast("🎆 أُرسلت الألعاب النارية للجميع","good")}catch(e){err.textContent=e.message+" — تأكد من تشغيل setup_v3.sql"}}},"🎆 إرسال ألعاب نارية")))}
 
 /* ============ تشغيل ============ */
 loadMember();load();
