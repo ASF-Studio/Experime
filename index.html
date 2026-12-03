@@ -95,6 +95,7 @@ html.protected .sl,html.protected .card .im{position:relative}
 html.protected .sl::after,html.protected .card .im::after{content:"";position:absolute;inset:0;pointer-events:none;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='140'><text x='10' y='80' fill='white' fill-opacity='.22' font-size='20' font-family='Arial' transform='rotate(-25 110 70)'>ASF SPACE</text></svg>")}
 @media print{html.protected body{display:none!important}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.stats{display:grid;gap:12px;margin-bottom:22px}.stat{border:1px solid var(--line);border-radius:8px;padding:14px 16px;background:var(--card)}.sh{color:var(--acc);font-weight:600;margin-bottom:10px}.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{border:1px solid #2b2517;border-radius:20px;padding:4px 12px;font-size:.88rem;color:#ddd}
 </style>
 </head>
 <body>
@@ -226,7 +227,12 @@ function card(p,i){const ms=mediaOf(p),im=ms.find(m=>m.type==="image"),v=ms.find
   const ex=plain(p.description);
   return el("div",{class:"card",style:`animation-delay:${Math.min(i,12)*50}ms;position:relative`,onclick:()=>openPost(i)},p.featured?el("span",{class:"star"},"★ مميز"):"",el("div",{class:"im"},th),el("div",{class:"t"},el("h3",{},p.title),el("span",{class:"badge"},ms.length>1?ms.length+" وسائط":"")),ex?el("div",{class:"ex"},ex):"")}
 function tpost(p,i,tl){const r=el("div",{class:"rich"});setRich(r,p.description);
-  return el("div",{class:"tpost",onclick:e=>{if(e.target.closest("a"))return;openPost(i)}},tl?el("div",{class:"dt"},new Date(p.created_at).toLocaleString("ar-SA",{dateStyle:"medium",timeStyle:"short"})):"",p.featured?el("span",{class:"badge"},"★ مميز "):"",el("h3",{},p.title),r)}
+  return el("div",{class:"tpost",onclick:e=>{if(e.target.closest("a"))return;openPost(i)}},tl?el("div",{class:"dt"},new Date(p.created_at).toLocaleString("ar-SA",{dateStyle:"medium",timeStyle:"short"})):"",p.featured?el("span",{class:"badge"},"★ مميز "):"",el("h3",{},p.title),scopeLine(p),r)}
+const scopeLine=p=>(p.telescope||p.target)?el("div",{class:"badge",style:"margin:-2px 0 8px;white-space:normal"},(p.telescope?"🔭 "+p.telescope:"")+(p.telescope&&p.target?" · ":"")+(p.target?"الهدف: "+p.target:"")):"";
+const times=c=>c===1?"مرة":c===2?"مرتين":c<=10?c+" مرات":c+" مرة";
+function scopeStats(list){const g={};for(const p of list){const t=(p.telescope||"").trim()||"تلسكوب غير محدد",o=(p.target||"").trim()||"";(g[t]=g[t]||{n:0,o:{}}).n++;g[t].o[o]=(g[t].o[o]||0)+1}
+  const names=Object.keys(g);if(!names.length)return "";
+  return el("div",{class:"stats"},names.map(t=>el("div",{class:"stat"},el("div",{class:"sh"},"🔭 "+t+" — "+g[t].n+" صورة"),el("div",{class:"chips"},Object.entries(g[t].o).sort((a,b)=>b[1]-a[1]).map(([o,c])=>el("span",{class:"chip"},o?"تم تصوير "+o+" "+times(c):"هدف غير محدد: "+c))))))}
 let shown=[];
 function render(){
   const root=$("#main");root.replaceChildren();
@@ -245,7 +251,7 @@ function render(){
   root.append(el("button",{class:"back",onclick:()=>{state.sec=null;render()}},"→ كل الأقسام"),el("div",{class:"sech"},sec.name));
   if(!shown.length)return root.append(el("div",{class:"empty"},"لا توجد منشورات في هذا القسم."));
   if(k==="text")root.append(el("div",{class:"tlist"},shown.map((p,i)=>tpost(p,i))));
-  else if(k==="telescope")root.append(el("div",{class:"tlist tl"},shown.map((p,i)=>tpost(p,i,true))));
+  else if(k==="telescope")root.append(scopeStats(shown),el("div",{class:"tlist tl"},shown.map((p,i)=>tpost(p,i,true))));
   else root.append(el("div",{class:"grid"},shown.map(card)));
 }
 $("#logo").onclick=()=>{state.sec=null;render();scrollTo({top:0,behavior:"smooth"})};
@@ -269,7 +275,7 @@ function showAd(ad){document.querySelector(".adov")?.remove();clearInterval(adTm
   adTm=setInterval(()=>{left--;t.textContent="إعلان · "+left;if(left<=0){clearInterval(adTm);ov.remove()}},1000)}
 function showPost(){const p=shown[vi];if(!p)return modal("view",0);const ms=mediaOf(p);mi=0;showAd(p.ad);
   tr.replaceChildren(...ms.map(slide));tr.scrollTo({left:0});
-  $("#vt").textContent=p.title;$("#vs").textContent=secName(p.section_id);$("#vc").textContent=(vi+1)+" / "+shown.length;setRich($("#vd"),p.description);
+  $("#vt").textContent=p.title;$("#vs").textContent=secName(p.section_id)+(p.telescope?" · 🔭 "+p.telescope:"")+(p.target?" · "+p.target:"");$("#vc").textContent=(vi+1)+" / "+shown.length;setRich($("#vd"),p.description);
   $("#vl").replaceChildren(...(p.links||[]).filter(l=>validUrl(l.url)).map(l=>el("a",{href:l.url,target:"_blank",rel:"noopener noreferrer"},"↗ "+(l.label||l.url))));
   const many=ms.length>1;$("#vprev").hidden=$("#vnext").hidden=!many;
   $("#vdots").replaceChildren(...(many?ms.map((_,i)=>el("i",{onclick:()=>go(i)})):[]));$("#pp").hidden=$("#pn").hidden=shown.length<2;dots()}
@@ -378,6 +384,10 @@ function postsTab(b){
   const title=el("input",{placeholder:"عنوان المنشور",value:ed?.title||""}),sel=secSel(ed?ed.section_id:(state.sec&&state.sec!=="none"?state.sec:"")),err=el("div",{class:"err"}),links=el("div"),ml=el("div"),
     edt=el("div",{class:"editor",contenteditable:"true",dir:"rtl","data-ph":"اكتب الوصف الطويل هنا…"}),file=el("input",{type:"file",accept:"image/*,video/*,audio/*",multiple:"multiple"}),feat=el("input",{type:"checkbox",style:"width:auto"}),adf=el("input",{type:"file",accept:"image/*,video/*"}),ads=el("input",{type:"number",min:"1",max:"120",value:String(ed?.ad?.seconds||5),style:"width:90px"}),adrm=el("input",{type:"checkbox",style:"width:auto"});feat.checked=!!ed?.featured;
   edt.innerHTML=cleanHTML(ed?.description||"");
+  const uniq=a=>[...new Set(a.map(x=>(x||"").trim()).filter(Boolean))],all=[...state.photos,...state.vault];
+  const tele=el("input",{placeholder:"اسم التلسكوب (مثال: سما)",value:ed?.telescope||"",list:"dl-t"}),targ=el("input",{placeholder:"الهدف المصوَّر (مثال: القمر، مجرة، المشتري)",value:ed?.target||"",list:"dl-o"});
+  const scopeBox=el("div",{},el("label",{},"🔭 التلسكوب الذي صوّر"),tele,el("label",{},"الهدف المصوَّر"),targ,el("datalist",{id:"dl-t"},...uniq(all.map(p=>p.telescope)).map(v=>el("option",{value:v}))),el("datalist",{id:"dl-o"},...uniq([...all.map(p=>p.target),"القمر","الشمس","المشتري","زحل","المريخ","الزهرة","مجرة","سديم","عنقود نجمي","مذنب"]).map(v=>el("option",{value:v}))));
+  const isTel=()=>(state.sections.find(x=>x.id===sel.value)||{}).kind==="telescope";const upd=()=>{scopeBox.style.display=isTel()?"":"none"};sel.onchange=upd;upd();
   const cmd=(c,v)=>{edt.focus();document.execCommand("styleWithCSS",false,c==="foreColor");document.execCommand(c,false,v)};
   const size=v=>{edt.focus();document.execCommand("styleWithCSS",false,false);document.execCommand("fontSize",false,"7");edt.querySelectorAll('font[size="7"]').forEach(f=>{const s=el("span",{style:"font-size:"+v});while(f.firstChild)s.append(f.firstChild);f.replaceWith(s)})};
   const tbtn=(t,fn,st)=>el("button",{type:"button",class:"sm",style:st||"",onmousedown:e=>e.preventDefault(),onclick:fn},t);
@@ -396,9 +406,11 @@ function postsTab(b){
     const btns=b.querySelectorAll(".sv");btns.forEach(x=>x.disabled=true);
     try{await run(async()=>{const media=[];for(let i=0;i<items.length;i++){const it=items[i];if(it.file){toast(`جارٍ الرفع ${i+1}/${items.length}…`);media.push({type:it.type,url:await upload(it.file)})}else media.push({type:it.type,url:it.url})}
       let ad=adrm.checked?null:(ed?.ad||null);if(adf.files[0]){const f=adf.files[0];toast("جارٍ رفع الإعلان…");ad={type:(f.type||"").startsWith("video")?"video":"image",url:await upload(f)}}if(ad)ad.seconds=Math.max(1,parseInt(ads.value)||5);
-      const pid=await rpc("admin_save_post",{_id:ed?.id||null,_title:title.value.trim(),_desc:edt.textContent.trim()?cleanHTML(edt.innerHTML):"",_section:sel.value||null,_links:ls,_media:media,_pub:pub});try{await rpc("admin_post_extra",{_id:pid,_featured:feat.checked,_ad:ad})}catch(x){if(feat.checked||ad)throw new Error("حُفظ المنشور، لكن «مميز/الإعلان» يحتاج تشغيل asf-space-v4.sql")}},pub?"تم النشر":"تم الحفظ في الخزنة");
+      const pid=await rpc("admin_save_post",{_id:ed?.id||null,_title:title.value.trim(),_desc:edt.textContent.trim()?cleanHTML(edt.innerHTML):"",_section:sel.value||null,_links:ls,_media:media,_pub:pub});try{await rpc("admin_post_extra",{_id:pid,_featured:feat.checked,_ad:ad})}catch(x){if(feat.checked||ad)throw new Error("حُفظ المنشور، لكن «مميز/الإعلان» يحتاج تشغيل asf-space-v4.sql")}
+      if(isTel()||ed?.telescope||ed?.target){try{await rpc("admin_post_scope",{_id:pid,_telescope:isTel()?tele.value.trim():"",_target:isTel()?targ.value.trim():""})}catch(x){if(tele.value.trim()||targ.value.trim())throw new Error("حُفظ المنشور، لكن التلسكوب/الهدف يحتاج تشغيل asf-space-v6.sql")}}
+    },pub?"تم النشر":"تم الحفظ في الخزنة");
       editing=null;await load();panel()}catch(e){err.textContent=e.message||"تعذّر الحفظ"}btns.forEach(x=>x.disabled=false)};
-  b.append(el("label",{},"العنوان"),title,el("label",{},"القسم"),sel,el("label",{},"الوصف (يمكن تنسيق كلمات محددة)"),tb,edt,el("label",{},"الوسائط: صور متعددة / فيديو / تسجيل صوتي (حتى "+MAXMB+"MB للملف)"),file,ml,
+  b.append(el("label",{},"العنوان"),title,el("label",{},"القسم"),sel,scopeBox,el("label",{},"الوصف (يمكن تنسيق كلمات محددة)"),tb,edt,el("label",{},"الوسائط: صور متعددة / فيديو / تسجيل صوتي (حتى "+MAXMB+"MB للملف)"),file,ml,
     el("label",{style:"display:flex;gap:8px;align-items:center"},feat,"★ منشور مميز (يظهر أولًا)"),el("label",{},"إعلان فوق المنشور (صورة أو فيديو يشتغل مباشرة بدون إيقاف)"),adf,el("div",{class:"lrow",style:"align-items:center"},el("span",{class:"note"},"مدة الإعلان بالثواني"),ads,ed?.ad?el("label",{style:"display:flex;gap:6px;align-items:center;margin:0"},adrm,"إزالة الإعلان الحالي"):""),
     el("label",{},"روابط إضافية أسفل المنشور"),links,el("button",{class:"sm",style:"margin-top:8px",onclick:()=>addLink()},"＋ إضافة رابط"),err,
     el("div",{class:"row"},el("button",{class:"pri sv",onclick:save(true)},"نشر الآن"),el("button",{class:"sv",onclick:save(false)},"حفظ في الخزنة"),ed?el("button",{onclick:()=>{editing=null;panel()}},"إلغاء"):""),el("div",{class:"sech"},"المنشورات المنشورة"));
