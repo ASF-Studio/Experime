@@ -333,10 +333,11 @@ function memberUI2(){const b=$("#mbody");b.replaceChildren();const m=state.membe
     if(d.name.length<2)return err.textContent="اكتب الاسم الكامل.";if(!/^[0-9+\s-]{9,16}$/.test(d.phone))return err.textContent="رقم الجوال غير صحيح.";if(!/^\S+@\S+\.\S+$/.test(d.email))return err.textContent="البريد غير صحيح.";
     s.disabled=true;try{await ensureSession();const {error}=await sb.rpc("request_member_code",{_name:d.name,_phone:d.phone,_email:d.email});if(error)throw error;draft=d;mcode=true;memberUI2()}catch(x){err.textContent=x.message;s.disabled=false}};
   b.append(el("label",{},"الاسم"),n,el("label",{},"رقم الجوال (يصلك عليه الرمز)"),p,el("label",{},"البريد الإلكتروني"),e,err,s)}
+const telNo=c=>{let d=String(c.phone).replace(/\D/g,"");if(d.startsWith("00"))d=d.slice(2);else if(d.startsWith("0"))d="966"+d.slice(1);return "tel:+"+d};
 const wa=c=>{let d=String(c.phone).replace(/\D/g,"");if(d.startsWith("00"))d=d.slice(2);else if(d.startsWith("0"))d="966"+d.slice(1);return "https://wa.me/"+d+"?text="+encodeURIComponent("رمز التحقق لعضوية ASF SPACE: "+c.code)};
 function codesBox(b){const box=el("div");b.append(box);
   const draw=async()=>{let r=[];try{r=await rpc("admin_list_codes",{})||[]}catch(e){box.replaceChildren(el("p",{class:"note"},"شغّل asf-space-v5.sql لإظهار الرموز"));return}
-    box.replaceChildren(el("div",{class:"sech"},"🔑 رموز التحقق المطلوبة ("+r.length+")"),...(r.length?r:[el("div",{class:"note"},"لا توجد طلبات رموز.")]).map(c=>c.user_id?el("div",{class:"item"},el("div",{class:"n"},el("b",{},c.full_name),el("div",{class:"note",dir:"ltr",style:"text-align:start"},c.phone+" · "+c.email),el("div",{style:"font-size:1.6rem;letter-spacing:.3em;color:var(--acc);direction:ltr;text-align:start"},c.code)),el("button",{class:"sm ok",onclick:()=>window.open(wa(c),"_blank")},"إرسال واتساب")):c))};
+    box.replaceChildren(el("div",{class:"sech"},"🔑 رموز التحقق المطلوبة ("+r.length+")"),...(r.length?r:[el("div",{class:"note"},"لا توجد طلبات رموز.")]).map(c=>c.user_id?el("div",{class:"item"},el("div",{class:"n"},el("b",{},c.full_name),el("div",{class:"note",dir:"ltr",style:"text-align:start"},c.phone+" · "+c.email),el("div",{style:"font-size:1.6rem;letter-spacing:.3em;color:var(--acc);direction:ltr;text-align:start"},c.code)),el("button",{class:"sm ok",onclick:()=>window.open(wa(c),"_blank")},"إرسال واتساب"),el("button",{class:"sm",onclick:()=>{location.href=telNo(c)}},"📞 اتصال")):c))};
   draw();const iv=setInterval(()=>{if(!box.isConnected)return clearInterval(iv);draw()},8000)}
 
 /* ============ دخول الإدارة ============ */
