@@ -319,20 +319,27 @@ async function loadMember(){const {data:{session}}=await sb.auth.getSession();st
 sb.auth.onAuthStateChange(()=>setTimeout(loadMember,0));
 $("#memBtn").onclick=async()=>{await loadMember();memberUI2();modal("mem",1)};$("#mclose").onclick=()=>modal("mem",0);
 async function ensureSession(){const {data:{session}}=await sb.auth.getSession();if(session)return session;const r=await sb.auth.signInAnonymously();if(r.error||!r.data.session)throw new Error("فعّل Allow anonymous sign-ins من Supabase ← Authentication ← Sign In / Providers");return r.data.session}
-function memberUI2(){const b=$("#mbody");b.replaceChildren();const m=state.member,err=el("div",{class:"err"});
+async function submitMember(d){const {data:{session}}=await sb.auth.getSession();if(!session||!session.user.email)throw new Error("وثّق بريدك أولًا");
+  const {error}=await sb.from("members").insert({user_id:session.user.id,full_name:d.name,phone:d.phone,email:session.user.email,status:"pending"});if(error&&!/duplicate/i.test(error.message))throw error;await loadMember()}
+const mailErr=e=>/rate limit|too many|over_email/i.test(e.message)?"تجاوزت حد الإرسال، انتظر قليلًا ثم أعد المحاولة.":/smtp|sending|confirmation email|unexpected_failure/i.test(e.message)?"تعذّر إرسال البريد — إعداد البريد (SMTP) في Supabase غير مكتمل.":e.message;
+function memberUI2(){const b=$("#mbody");b.replaceChildren();const m=state.member,err=el("div",{class:"err"}),hasMail=!!(state.session&&state.session.user.email);
   const out=el("button",{class:"dng",style:"margin-top:12px;width:100%",onclick:async()=>{await sb.auth.signOut();mcode=false;draft={};await loadMember();memberUI2()}},"تسجيل خروج");
-  if(m){const st={approved:["✓ عضويتك معتمدة","يمكنك الآن التصوير وحفظ الوسائط."],pending:["بانتظار موافقة الفريق","تم التحقق من رقمك وإرسال طلبك للمراجعة."],rejected:["نعتذر، لم تتم الموافقة على طلبك",""],suspended:["عضويتك موقوفة مؤقتًا",""]}[m.status]||["حالة العضوية: "+m.status,""];
-    return b.append(el("h3",{style:"color:var(--acc);margin:0 0 8px"},st[0]),el("p",{class:"note"},m.full_name+" — "+m.phone),el("p",{class:"note"},st[1]),m.status==="pending"?el("button",{style:"width:100%",onclick:async()=>{await loadMember();memberUI2()}},"تحديث الحالة"):"",out)}
-  if(mcode){const c=el("input",{placeholder:"رمز التحقق (6 أرقام)",inputmode:"numeric",dir:"ltr",maxlength:"6",autocomplete:"off"}),v=el("button",{class:"pri"},"تحقق");
-    v.onclick=async()=>{err.textContent="";v.disabled=true;try{const {data,error}=await sb.rpc("verify_member_code",{_code:fixDigits(c.value.trim())});if(error)throw error;
-      if(data!=="ok")throw new Error({bad:"الرمز غير صحيح",expired:"انتهت صلاحية الرمز، اطلب رمزًا جديدًا",locked:"محاولات كثيرة، اطلب رمزًا جديدًا",none:"اطلب رمزًا أولًا"}[data]||data);
-      mcode=false;await loadMember();memberUI2();toast("تم التحقق — بانتظار موافقة الفريق","good")}catch(e){err.textContent=e.message}v.disabled=false};
-    return b.append(el("p",{class:"note"},"تم إرسال طلبك للإدارة. سيصلك رمز التحقق على جوالك (واتساب أو اتصال) من الفريق — أدخله هنا."),c,err,el("div",{class:"row"},v,el("button",{onclick:()=>{mcode=false;memberUI2()}},"طلب رمز جديد")))}
-  const n=el("input",{placeholder:"الاسم الكامل",value:draft.name||""}),p=el("input",{placeholder:"05xxxxxxxx",inputmode:"tel",dir:"ltr",value:draft.phone||""}),e=el("input",{type:"email",placeholder:"name@email.com",dir:"ltr",value:draft.email||""}),s=el("button",{class:"pri",style:"width:100%;margin-top:12px"},"طلب رمز التحقق");
+  if(m){const st={approved:["✓ عضويتك معتمدة","يمكنك الآن التصوير وحفظ الوسائط."],pending:["بانتظار موافقة الفريق","تم توثيق بريدك وإرسال طلبك للمراجعة."],rejected:["نعتذر، لم تتم الموافقة على طلبك",""],suspended:["عضويتك موقوفة مؤقتًا",""]}[m.status]||["حالة العضوية: "+m.status,""];
+    return b.append(el("h3",{style:"color:var(--acc);margin:0 0 8px"},st[0]),el("p",{class:"note"},m.full_name+" — "+m.email),el("p",{class:"note"},st[1]),m.status==="pending"?el("button",{style:"width:100%",onclick:async()=>{await loadMember();memberUI2()}},"تحديث الحالة"):"",out)}
+  if(hasMail){const n=el("input",{placeholder:"الاسم الكامل",value:draft.name||""}),p=el("input",{placeholder:"05xxxxxxxx",inputmode:"tel",dir:"ltr",value:draft.phone||""});
+    return b.append(el("p",{class:"note"},"✓ تم توثيق "+state.session.user.email+". أكمل بياناتك لإرسال الطلب."),el("label",{},"الاسم"),n,el("label",{},"رقم الجوال"),p,err,
+      el("button",{class:"pri",style:"width:100%;margin-top:12px",onclick:async()=>{const d={name:n.value.trim(),phone:fixDigits(p.value.trim())};if(d.name.length<2||!/^[0-9+\s-]{9,16}$/.test(d.phone)){err.textContent="تحقق من الاسم ورقم الجوال.";return}try{await submitMember(d);memberUI2()}catch(e){err.textContent=e.message}}},"إرسال الطلب"),out)}
+  if(mcode){const c=el("input",{placeholder:"رمز التحقق من بريدك",inputmode:"numeric",dir:"ltr",maxlength:"10",autocomplete:"one-time-code"}),v=el("button",{class:"pri"},"تحقق"),rs=el("button",{},"إعادة الإرسال");
+    v.onclick=async()=>{err.textContent="";v.disabled=true;try{const {error}=await sb.auth.verifyOtp({email:draft.email,token:fixDigits(c.value.trim()),type:"email"});if(error)throw error;
+      await submitMember(draft);mcode=false;memberUI2();toast("تم توثيق بريدك — بانتظار موافقة الفريق","good")}catch(e){err.textContent="الرمز غير صحيح أو منتهٍ"}v.disabled=false};
+    let left=60;rs.disabled=true;const iv=setInterval(()=>{if(!rs.isConnected)return clearInterval(iv);left--;rs.textContent=left>0?"إعادة الإرسال ("+left+")":"إعادة الإرسال";if(left<=0){rs.disabled=false;clearInterval(iv)}},1000);
+    rs.onclick=async()=>{err.textContent="";try{const {error}=await sb.auth.signInWithOtp({email:draft.email,options:{shouldCreateUser:true}});if(error)throw error;toast("أُعيد إرسال الرمز","good");memberUI2()}catch(e){err.textContent=mailErr(e)}};
+    return b.append(el("p",{class:"note"},"أرسلنا رمز التحقق إلى "+draft.email+" — افحص الوارد والبريد المزعج."),c,err,el("div",{class:"row"},v,rs),el("button",{style:"margin-top:8px;width:100%",onclick:()=>{mcode=false;memberUI2()}},"تغيير البريد"))}
+  const n=el("input",{placeholder:"الاسم الكامل",value:draft.name||""}),p=el("input",{placeholder:"05xxxxxxxx",inputmode:"tel",dir:"ltr",value:draft.phone||""}),e=el("input",{type:"email",placeholder:"name@email.com",dir:"ltr",value:draft.email||""}),s=el("button",{class:"pri",style:"width:100%;margin-top:12px"},"إرسال رمز التحقق إلى بريدي");
   s.onclick=async()=>{err.textContent="";const d={name:n.value.trim(),phone:fixDigits(p.value.trim()),email:e.value.trim().toLowerCase()};
-    if(d.name.length<2)return err.textContent="اكتب الاسم الكامل.";if(!/^[0-9+\s-]{9,16}$/.test(d.phone))return err.textContent="رقم الجوال غير صحيح.";if(!/^\S+@\S+\.\S+$/.test(d.email))return err.textContent="البريد غير صحيح.";
-    s.disabled=true;try{await ensureSession();const {error}=await sb.rpc("request_member_code",{_name:d.name,_phone:d.phone,_email:d.email});if(error)throw error;draft=d;mcode=true;memberUI2()}catch(x){err.textContent=x.message;s.disabled=false}};
-  b.append(el("label",{},"الاسم"),n,el("label",{},"رقم الجوال (يصلك عليه الرمز)"),p,el("label",{},"البريد الإلكتروني"),e,err,s)}
+    if(d.name.length<2)return err.textContent="اكتب الاسم الكامل.";if(!/^[0-9+\s-]{9,16}$/.test(d.phone))return err.textContent="رقم الجوال غير صحيح.";if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email))return err.textContent="البريد غير صحيح.";
+    s.disabled=true;try{if(state.session&&!state.session.user.email)await sb.auth.signOut();const {error}=await sb.auth.signInWithOtp({email:d.email,options:{shouldCreateUser:true}});if(error)throw error;draft=d;mcode=true;memberUI2()}catch(x){err.textContent=mailErr(x);s.disabled=false}};
+  b.append(el("label",{},"الاسم"),n,el("label",{},"رقم الجوال"),p,el("label",{},"البريد الإلكتروني (يصله رمز التحقق)"),e,err,s)}
 const telNo=c=>{let d=String(c.phone).replace(/\D/g,"");if(d.startsWith("00"))d=d.slice(2);else if(d.startsWith("0"))d="966"+d.slice(1);return "tel:+"+d};
 const wa=c=>{let d=String(c.phone).replace(/\D/g,"");if(d.startsWith("00"))d=d.slice(2);else if(d.startsWith("0"))d="966"+d.slice(1);return "https://wa.me/"+d+"?text="+encodeURIComponent("رمز التحقق لعضوية ASF SPACE: "+c.code)};
 function codesBox(b){const box=el("div");b.append(box);
@@ -430,7 +437,7 @@ async function loadVault(b,l){l=l||b.lastChild;try{state.vault=await rpc("admin_
     el("button",{class:"sm",onclick:()=>{editing=p.id;ptab="posts";panel()}},"تعديل"),el("button",{class:"sm dng",onclick:async()=>{if(await ask(`حذف «${p.title}» نهائيًا؟`))try{await run(()=>rpc("admin_delete_photo",{_id:p.id}),"تم الحذف");loadVault(b,l)}catch(e){}}},"حذف")):p))}
 
 /* --- العضويات + رموز التحقق --- */
-function membersTab(b){codesBox(b);const lab={pending:"بانتظار",approved:"معتمد ✓",rejected:"مرفوض",suspended:"موقوف"};let flt="all";
+function membersTab(b){const lab={pending:"بانتظار",approved:"معتمد ✓",rejected:"مرفوض",suspended:"موقوف"};let flt="all";
   const fb=el("div",{class:"ptabs"});b.append(fb);
   listBox(b,async l=>{let r;try{r=await rpc("admin_list_members",{})||[]}catch(e){l.textContent=e.message;return}
   fb.replaceChildren(...[["all","الكل"],...Object.entries(lab)].map(([k,n])=>el("button",{class:"tab"+(flt===k?" on":""),onclick:()=>{flt=k;curList()}},n+" ("+(k==="all"?r.length:r.filter(m=>m.status===k).length)+")")));
